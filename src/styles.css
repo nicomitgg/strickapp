@@ -52,6 +52,7 @@ button:disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--main); border-color: var(--main); color: var(--main-ink); }
 button.danger { color: var(--accent); border-color: var(--accent); }
 button.quiet { border-color: transparent; background: none; color: var(--main); padding: .4rem .6rem; }
+button.reset { align-self: flex-start; }
 button.back { align-self: flex-start; margin-left: -.6rem; }
 button.wide { width: 100%; }
 .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }

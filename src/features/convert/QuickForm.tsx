@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { formatNumber } from '../../core/convert'
 import { distribute, ratio, rowsForCm, scaleRows, scaleStitches, validGauge, widthCm, type Gauge } from '../../core/gauge'
 import { NumberField } from '../../ui'
@@ -49,8 +49,19 @@ const asText = (e: Entry) => {
   return `${e.name}: ${n(e.a)} ${{ stitches: 'Maschen', rows: 'Reihen', cm: 'cm' }[e.kind]}`
 }
 
-export function QuickForm({ from, to, onUse }: { from: Gauge; to: Gauge; onUse: (text: string) => void }) {
+export function QuickForm({ from, to, onUse, onDirty }: {
+  from: Gauge
+  to: Gauge
+  onUse: (text: string) => void
+  /** Meldet, ob etwas eingetragen oder geändert wurde. */
+  onDirty: (dirty: boolean) => void
+}) {
   const [entries, setEntries] = useState(start)
+  const dirty = entries !== start
+  useEffect(() => {
+    onDirty(dirty)
+    return () => onDirty(false)
+  }, [dirty, onDirty])
   const set = (id: number, p: Partial<Entry>) => setEntries((all) => all.map((e) => (e.id === id ? { ...e, ...p } : e)))
   const ok = validGauge(from) && validGauge(to)
   const text = entries.map(asText).filter(Boolean).join('\n')

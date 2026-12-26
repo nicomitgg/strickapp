@@ -58,6 +58,10 @@ export function ConvertPage({ draft, setDraft, onSave, say, arrival, onArrived }
   const [waiting, setWaiting] = useState<Incoming>()
   /** Letzte Übernahme von einer Webseite, um auf den ganzen Text zurückgehen zu können. */
   const [web, setWeb] = useState<Incoming & { removed: number }>()
+  const [askReset, setAskReset] = useState(false)
+  /** Zählt hoch, damit das Zahlenformular beim Zurücksetzen neu beginnt. */
+  const [resets, setResets] = useState(0)
+  const [formDirty, setFormDirty] = useState(false)
   const file = useRef<HTMLInputElement>(null)
 
   const parsed = useMemo(() => parse(ins.text, ins.sizes), [ins.text, ins.sizes])
@@ -86,6 +90,17 @@ export function ConvertPage({ draft, setDraft, onSave, say, arrival, onArrived }
     setEditText(false)
     setWeb(undefined)
     setError(undefined)
+  }
+  const { from, to } = ins
+  const dirty = !!ins.text || formDirty || !!(from.stitches || from.rows || to.stitches || to.rows)
+  const resetAll = () => {
+    setDraft((d) => ({ ...emptyConvert, mode: d.mode }))
+    setResets((n) => n + 1)
+    setEditText(false)
+    setWeb(undefined)
+    setError(undefined)
+    setAskReset(false)
+    say('Alle Eingaben sind gelöscht.')
   }
   const loadWeb = (i: Incoming) => {
     setWaiting(undefined)
@@ -128,6 +143,7 @@ export function ConvertPage({ draft, setDraft, onSave, say, arrival, onArrived }
     <>
       <h1>Anleitung umrechnen</h1>
       <p className="lead">Füge eine Anleitung ein und gib deine Maschenprobe an. Die Maschen- und Reihenzahlen werden für dich neu berechnet.</p>
+      <button className="reset" disabled={!dirty || busy} onClick={() => setAskReset(true)}>Alles zurücksetzen</button>
 
       <section>
         <h2>Anleitung</h2>
@@ -254,6 +270,8 @@ export function ConvertPage({ draft, setDraft, onSave, say, arrival, onArrived }
 
       {draft.mode === 'form' && (
         <QuickForm
+          key={resets}
+          onDirty={setFormDirty}
           from={ins.from}
           to={ins.to}
           onUse={(text) => {
@@ -272,6 +290,18 @@ export function ConvertPage({ draft, setDraft, onSave, say, arrival, onArrived }
       )}
       {(ins.from.stitches > 0 && ins.to.stitches > 0) && <YarnEstimate ins={ins} />}
 
+      {askReset && (
+        <Dialog title="Alle Eingaben löschen?" onClose={() => setAskReset(false)}>
+          <p>
+            Anleitung, Maschenproben, Einstellungen und eingetippte Zahlen werden geleert.
+            {ins.text && !draft.projectId && ' Diese Anleitung ist noch in keinem Projekt gespeichert.'} Gespeicherte Projekte und Zähler bleiben erhalten.
+          </p>
+          <div className="row">
+            <button className="danger" onClick={resetAll}>Alles zurücksetzen</button>
+            <button onClick={() => setAskReset(false)}>Abbrechen</button>
+          </div>
+        </Dialog>
+      )}
       {waiting && (
         <Dialog title="Neue Anleitung übernehmen?" onClose={() => setWaiting(undefined)}>
           <p>

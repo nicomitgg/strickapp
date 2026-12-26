@@ -255,7 +255,7 @@ function render(text: string, work: Work[], o: ConvertOptions): Segment[] {
 /** Nur gestrickte Längen in Reihen umrechnen, keine Nadellängen, Weiten oder Maßangaben. */
 function isKnittedLength(text: string, t: Token): boolean {
   const lineStart = text.lastIndexOf('\n', t.start - 1) + 1
-  const before = text.slice(Math.max(lineStart, t.start - 60), t.start).split(/[.;]\s+(?!\d*\s*$)|[.;]\s+(?=$)/).pop()!
+  const before = text.slice(Math.max(lineStart, t.start - 60), t.start).split(/(?<!Nr|ca|Rd|bzw)[.;]\s+/).pop()!
   const after = text.slice(t.end, t.end + 25)
   return (
     pick(t, 0) > 0 &&
@@ -303,9 +303,9 @@ function hints(text: string, o: ConvertOptions): string[] {
   if (has(/(?:rund)?passe/i)) {
     out.push('Passe: Abnahme- oder Zunahmerunden müssen zum Muster passen. Prüfe Maschenzahl und Passenhöhe vor dem Weiterstricken.')
   }
-  if (has(/A\.\s?\d|diagramm|rapport|zopf|zöpfe|lochmuster|norweger|jacquard/i)) {
+  if (has(/(?<!\p{L})A\.\s?\d/u) || has(/diagramm|rapport|zopf|zöpfe|lochmuster|norweger|jacquard/i)) {
     out.push(
-      'Muster: Die Maschenzahl muss ein Vielfaches des Rapports sein. Trage den Rapport oben ein; Diagramme selbst werden nicht umgerechnet.',
+      'Muster: Die Maschenzahl muss ein Vielfaches des Rapports sein. Der Rapport lässt sich beim Umrechnen unter „Rapport und weitere Einstellungen“ eintragen. Diagramme werden nicht umgerechnet.',
     )
   }
   if (has(/ärmel(?:kugel)|armkugel|armausschnitt|armloch/i)) {

@@ -109,6 +109,13 @@ describe('Text umrechnen', () => {
   it('zeigt Längen als Reihen, aber nicht bei Nadeln', () => {
     expect(out('Bei einer Länge von 10 cm', { showRows: true })).toBe('Bei einer Länge von 10 cm (≈ 24 R)')
     expect(out('Rundnadel 80 cm', { showRows: true })).toBe('Rundnadel 80 cm')
+    const needles = 'Rundnadel Nr. 4 und Nr. 3, Länge 80 cm'
+    expect(out(needles, { showRows: true })).toBe(needles)
+    expect(out('mit Rundnadel Nr. 3. 5 cm stricken', { showRows: true })).toBe('mit Rundnadel Nr. 3. 5 cm (≈ 12 R) stricken')
+  })
+  it('hält „ca. 88“ nicht für ein Diagramm', () => {
+    expect(run('ca. 88 Maschen auffassen').hints).toEqual([])
+    expect(run('A.1 stricken').hints).toHaveLength(1)
   })
 })
 
@@ -128,7 +135,7 @@ describe('Schwierige Formulierungen', () => {
     expect(t).toBe('In jeder 2. Runde insgesamt 21 x zunehmen')
   })
   it('warnt, wenn eine Folgezahl nicht zum Rapport passt', () => {
-    const text = 'Anschlag: 210 Maschen. In jeder 8. Runde 5 x abnehmen = 200 Maschen.'
+    const text = 'Anschlag: 214 Maschen. In jeder 8. Runde 5 x abnehmen = 204 Maschen.'
     const c = run(text, { repeat: { multiple: 7, extra: 0 } })
     expect(c.checks.some((x) => /kein Vielfaches von 7/.test(x.text))).toBe(true)
   })

@@ -2,10 +2,13 @@ import { openDB, type IDBPDatabase } from 'idb'
 import type { Chart } from '../core/chart'
 import type { Override } from '../core/convert'
 import type { Gauge, Repeat } from '../core/gauge'
+import { safeSource } from './incoming'
 
 export interface Instruction {
   title: string
   text: string
+  /** Webseite, von der die Anleitung stammt. */
+  source?: string
   /** Leer: aus dem Text übernehmen. */
   sizes: string[]
   size: number
@@ -102,5 +105,7 @@ export function readBackup(json: string): Project[] {
       (!i || (typeof i.text === 'string' && Array.isArray(i.sizes) && isGauge(i.from) && isGauge(i.to)))
     if (!ok) throw new Error('Die Sicherung ist beschädigt. Es wurde nichts übernommen.')
   }
-  return data.projects as Project[]
+  return (data.projects as Project[]).map((p) =>
+    p.instruction?.source ? { ...p, instruction: { ...p.instruction, source: safeSource(p.instruction.source) } } : p,
+  )
 }

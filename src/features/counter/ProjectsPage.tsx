@@ -189,6 +189,7 @@ function ProjectView({ project: p, put, remove, setOpenId, say, editInstruction,
           <div className="instruction read">
             {segments.map((s, i) => (s.changed ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>))}
           </div>
+          {p.instruction?.source && <p className="hint">Quelle: <a href={p.instruction.source} target="_blank" rel="noreferrer">Originalseite öffnen</a></p>}
           <button onClick={() => editInstruction(p)}>Anleitung bearbeiten</button>
         </section>
       )}

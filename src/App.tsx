@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ConvertPage, emptyConvert, type ConvertDraft } from './features/convert/ConvertPage'
 import { ProjectsPage } from './features/counter/ProjectsPage'
 import { defaultPattern, PatternPage, type PatternDraft } from './features/pattern/PatternPage'
+import { takeIncoming, type Arrival } from './lib/incoming'
 import { deleteProject, loadProjects, newProject, saveProject, type Project } from './lib/storage'
 import { Dialog, useDraft } from './ui'
 
@@ -26,6 +27,7 @@ export function App() {
   const [convert, setConvert, convertReady] = useDraft<ConvertDraft>('convert', emptyConvert)
   const [pattern, setPattern, patternReady] = useDraft<PatternDraft>('pattern', defaultPattern)
   const [save, setSave] = useState<SaveRequest>()
+  const [arrival, setArrival] = useState<Arrival>()
   const [message, setMessage] = useState<string>()
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -42,6 +44,18 @@ export function App() {
         setProjects([])
         say('Dieser Browser erlaubt kein Speichern, zum Beispiel im privaten Modus. Projekte gehen beim Schließen verloren.')
       })
+  }, [say])
+  useEffect(() => {
+    const check = () =>
+      void takeIncoming().then((a) => {
+        if (!a) return
+        setTab('convert')
+        if (a.kind === 'broken') say('Die Übergabe hat nicht geklappt. Kopiere den Text der Anleitung und füge ihn hier ein.')
+        else setArrival(a)
+      })
+    check()
+    window.addEventListener('hashchange', check)
+    return () => window.removeEventListener('hashchange', check)
   }, [say])
   useEffect(() => localStorage.setItem('tab', tab), [tab])
   useEffect(() => {
@@ -96,7 +110,7 @@ export function App() {
         <div className="border-pattern" aria-hidden="true" />
       </header>
       <main>
-        {tab === 'convert' && convertReady && <ConvertPage draft={convert} setDraft={setConvert} onSave={requestSave} say={say} />}
+        {tab === 'convert' && convertReady && <ConvertPage draft={convert} setDraft={setConvert} onSave={requestSave} say={say} arrival={arrival} onArrived={() => setArrival(undefined)} />}
         {tab === 'pattern' && patternReady && <PatternPage draft={pattern} setDraft={setPattern} onSave={requestSave} say={say} />}
         {tab === 'projects' && projects && (
           <ProjectsPage

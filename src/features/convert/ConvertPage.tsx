@@ -1,12 +1,15 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SaveRequest } from '../../App'
 import { convert, formatNumber, plainText, type Converted, type Override, type Segment } from '../../core/convert'
 import { estimateYarn, ratio, validGauge } from '../../core/gauge'
 import { parse, type Kind } from '../../core/parser'
+import { extractPattern } from '../../core/webText'
+import type { Arrival, Incoming } from '../../lib/incoming'
 import { downloadPdf } from '../../lib/pdfExport'
 import { readPdf } from '../../lib/pdfImport'
 import type { Instruction } from '../../lib/storage'
 import { Check, Choice, Dialog, NumberField } from '../../ui'
+import { DropsImport } from './DropsImport'
 import { EXAMPLE } from './example'
 import { QuickForm } from './QuickForm'
 
@@ -14,7 +17,7 @@ export interface ConvertDraft {
   ins: Instruction
   projectId?: string
   withOriginal: boolean
-  mode: 'text' | 'form'
+  mode: 'text' | 'drops' | 'form'
 }
 
 export const emptyConvert: ConvertDraft = {
@@ -38,17 +41,23 @@ interface Props {
   setDraft: (u: (d: ConvertDraft) => ConvertDraft) => void
   onSave: (r: SaveRequest) => void
   say: (s: string) => void
+  /** Von außen übergebene Anleitung, die noch übernommen werden muss. */
+  arrival?: Arrival
+  onArrived?: () => void
 }
 
 const firstLine = (text: string) => text.trim().split('\n')[0]!.trim().slice(0, 60)
 
-export function ConvertPage({ draft, setDraft, onSave, say }: Props) {
+export function ConvertPage({ draft, setDraft, onSave, say, arrival, onArrived }: Props) {
   const { ins } = draft
   const set = (p: Partial<Instruction>) => setDraft((d) => ({ ...d, ins: { ...d.ins, ...p } }))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [editing, setEditing] = useState<number>()
   const [editText, setEditText] = useState(false)
+  const [waiting, setWaiting] = useState<Incoming>()
+  /** Letzte Übernahme von einer Webseite, um auf den ganzen Text zurückgehen zu können. */
+  const [web, setWeb] = useState<Incoming & { removed: number }>()
   const file = useRef<HTMLInputElement>(null)
 
   const parsed = useMemo(() => parse(ins.text, ins.sizes), [ins.text, ins.sizes])
@@ -71,20 +80,43 @@ export function ConvertPage({ draft, setDraft, onSave, say }: Props) {
     }))
   }
   /** Neue Anleitung: nur die eigene Maschenprobe bleibt stehen. */
-  const loadNew = (text: string) => {
-    setDraft((d) => ({ ...emptyConvert, withOriginal: d.withOriginal, ins: { ...emptyConvert.ins, to: d.ins.to } }))
-    setText(text, firstLine(text))
+  const loadNew = (text: string, title = '', source?: string) => {
+    setDraft((d) => ({ ...emptyConvert, withOriginal: d.withOriginal, ins: { ...emptyConvert.ins, to: d.ins.to, source } }))
+    setText(text, title || firstLine(text))
     setEditText(false)
+    setWeb(undefined)
+    setError(undefined)
   }
+  const loadWeb = (i: Incoming) => {
+    setWaiting(undefined)
+    const { text, removed } = extractPattern(i.text)
+    loadNew(text, i.title, i.source)
+    if (removed) setWeb({ ...i, removed })
+  }
+  const receive = (i: Incoming) => {
+    if (i.text.trim().length < 40) {
+      setDraft((d) => ({ ...d, mode: 'drops' }))
+      say('Es kam nur der Link an, nicht der Text. Markiere auf der Seite zuerst die Anleitung und teile dann die Markierung.')
+    } else if (ins.text.trim()) setWaiting(i)
+    else loadWeb(i)
+  }
+  useEffect(() => {
+    if (!arrival) return
+    onArrived?.()
+    if (arrival.kind === 'text') receive(arrival.data)
+    if (arrival.kind === 'file') void openPdf(arrival.file, true)
+  }, [arrival])
 
-  const openPdf = async (f: File | undefined) => {
+  const openPdf = async (f: File | undefined, ask = false) => {
     if (!f) return
     setBusy(true)
     setError(undefined)
+    setDraft((d) => ({ ...d, mode: 'text' }))
     try {
       const text = await readPdf(await f.arrayBuffer())
       if (text.replace(/\s/g, '').length < 40)
         setError('In dieser PDF steckt kein lesbarer Text, vermutlich ist sie eingescannt. Tippe die Zahlen unter „Einzelne Zahlen“ ein.')
+      else if (ask && ins.text.trim()) setWaiting({ text, title: firstLine(text) })
       else loadNew(text)
     } catch {
       setError('Diese PDF ließ sich nicht öffnen. Kopiere stattdessen den Text der Anleitung und füge ihn hier ein.')
@@ -103,8 +135,9 @@ export function ConvertPage({ draft, setDraft, onSave, say }: Props) {
           label="Art der Eingabe"
           value={draft.mode}
           onChange={(mode) => setDraft((d) => ({ ...d, mode }))}
-          options={[{ value: 'text', label: 'Text oder PDF' }, { value: 'form', label: 'Einzelne Zahlen' }]}
+          options={[{ value: 'text', label: 'Text oder PDF' }, { value: 'drops', label: 'Von Drops' }, { value: 'form', label: 'Einzelne Zahlen' }]}
         />
+        {draft.mode === 'drops' && <DropsImport onText={receive} say={say} />}
         {draft.mode === 'text' && (
           <>
             {ins.text && !editText ? (
@@ -113,6 +146,13 @@ export function ConvertPage({ draft, setDraft, onSave, say }: Props) {
                   <strong>{ins.title || 'Anleitung'}</strong>
                   <small>{parsed.tokens.length} Zahlen erkannt</small>
                 </p>
+                {ins.source && <p className="hint">Quelle: <a href={ins.source} target="_blank" rel="noreferrer">Originalseite öffnen</a></p>}
+                {web && (
+                  <div className="notice review plain">
+                    <p>{web.removed} {web.removed === 1 ? 'Zeile' : 'Zeilen'} der Webseite, die nicht zur Anleitung gehören, sind weggelassen. Fehlt etwas?</p>
+                    <button onClick={() => loadNew(web.text.trim(), web.title, web.source)}>Ganzen Text verwenden</button>
+                  </div>
+                )}
                 <div className="row">
                   <button onClick={() => setEditText(true)}>Text bearbeiten</button>
                   <button onClick={() => file.current!.click()} disabled={busy}>Andere PDF</button>
@@ -232,6 +272,18 @@ export function ConvertPage({ draft, setDraft, onSave, say }: Props) {
       )}
       {(ins.from.stitches > 0 && ins.to.stitches > 0) && <YarnEstimate ins={ins} />}
 
+      {waiting && (
+        <Dialog title="Neue Anleitung übernehmen?" onClose={() => setWaiting(undefined)}>
+          <p>
+            „{waiting.title || firstLine(extractPattern(waiting.text).text)}“ ersetzt die Anleitung „{ins.title || firstLine(ins.text)}“, die gerade geöffnet ist.
+            {draft.projectId ? ' Im Projekt gespeicherte Stände bleiben erhalten.' : ' Sie ist noch in keinem Projekt gespeichert.'}
+          </p>
+          <div className="row">
+            <button className="primary" onClick={() => loadWeb(waiting)}>Neue Anleitung übernehmen</button>
+            <button onClick={() => setWaiting(undefined)}>Bisherige behalten</button>
+          </div>
+        </Dialog>
+      )}
       {editing !== undefined && result && (
         <TokenDialog
           segment={result.segments.find((s) => s.token?.id === editing)!}

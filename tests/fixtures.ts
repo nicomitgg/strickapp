@@ -1,3 +1,5 @@
+import type { Instruction } from '../src/lib/storage'
+
 /** Selbst geschriebene Beispielanleitung im üblichen Aufbau skandinavischer Garnhersteller. */
 export const PULLOVER = `Pullover „Waldweg“
 GRÖSSEN:
@@ -18,3 +20,8 @@ Bei einer Gesamtlänge von 34-35-36-37 cm für die Armausschnitte abketten.
 Beidseitig je 1 Masche zunehmen. Diese Zunahmen alle 3-2½-2½-2 cm insgesamt 12-13-14-15 x wiederholen = 70-74-78-84 Maschen.
 Für die Armkugel am Anfang jeder Reihe abketten: 1 x 3 Maschen, 2 x 2 Maschen und 3-4-5-6 x 1 Masche.
 `
+
+export const ins: Instruction = {
+  title: 'Pullover „Waldweg“', text: PULLOVER, sizes: [], size: 1, from: { stitches: 21, rows: 28 }, to: { stitches: 18, rows: 24 },
+  repeat: { multiple: 1, extra: 0 }, showRows: true, overrides: {},
+}

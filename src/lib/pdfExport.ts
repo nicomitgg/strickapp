@@ -128,6 +128,7 @@ function writeInstruction(w: Writer, ins: Instruction, withOriginal: boolean) {
   w.flow(facts)
   w.space(1)
   w.flow([{ text: `Umgerechnete Zahlen sind fett gedruckt.${withOriginal ? ' In eckigen Klammern steht die Zahl aus dem Original.' : ''}`, color: SOFT }], 9)
+  if (ins.source) w.flow([{ text: `Quelle: ${ins.source}`, color: SOFT }], 9)
   w.heading('Anleitung')
   w.flow(
     c.segments.flatMap((s): Piece[] => [

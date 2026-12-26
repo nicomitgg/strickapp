@@ -98,7 +98,7 @@ interface GaugeHit extends Range {
   row?: NumberSpan
 }
 
-function findGauges(text: string): GaugeHit[] {
+export function findGauges(text: string): GaugeHit[] {
   const st = String.raw`(?<st>${N})\s*(?:Maschen|M)(?!\p{L})`
   const row = String.raw`(?<row>${N})\s*(?:Reihen|Runden|Rd|R)(?!\p{L})`
   const square = String.raw`(?<cm>${N})(?:\s*cm)?\s*[x×]\s*(?<cm2>${N})\s*cm`

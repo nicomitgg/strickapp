@@ -15,6 +15,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'icon.svg'],
       workbox: {
+        importScripts: ['share-target.js'],
+        globIgnores: ['share-target.js'],
         globPatterns: ['**/*.{js,mjs,css,html,woff2,png,svg}'],
         maximumFileSizeToCacheInBytes: 5_000_000,
       },
@@ -26,6 +28,17 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#eef2f2',
         theme_color: '#12474f',
+        share_target: {
+          action: './teilen',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: {
+            title: 'title',
+            text: 'text',
+            url: 'url',
+            files: [{ name: 'datei', accept: ['application/pdf', '.pdf'] }],
+          },
+        },
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

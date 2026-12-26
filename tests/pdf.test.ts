@@ -7,14 +7,10 @@ import { drawMotif } from '../src/core/motifs'
 import { parse } from '../src/core/parser'
 import { createPdf, fileName, pdfSafe, planChart, split } from '../src/lib/pdfExport'
 import { itemsToText } from '../src/lib/pdfImport'
-import { newProject, readBackup, exportBackup, type Instruction } from '../src/lib/storage'
-import { PULLOVER } from './fixtures'
+import { newProject, readBackup, exportBackup } from '../src/lib/storage'
+import { ins, PULLOVER } from './fixtures'
 
 const gauge = { stitches: 18, rows: 24 }
-export const ins: Instruction = {
-  title: 'Pullover „Waldweg“', text: PULLOVER, sizes: [], size: 1, from: { stitches: 21, rows: 28 }, to: gauge,
-  repeat: { multiple: 1, extra: 0 }, showRows: true, overrides: {},
-}
 const chart = (width: number, o: Partial<Chart> = {}): Chart => ({
   ...drawMotif('heart', width, gauge), style: 'color', yarns: nameYarns(['#ffffff', '#c8202f']),
   layout: 'single', repeats: 1, extra: 0, edge: 1, inRound: false, gauge, ...o,

@@ -1,8 +1,9 @@
 # Strickapp
 
-Eine Web-App für Handy und PC mit drei Helfern:
+Eine Web-App für Handy und PC mit diesen Helfern:
 
 - **Umrechnen:** Anleitung als Text oder PDF einfügen, eigene Maschenprobe und Größe wählen, unsichere Stellen prüfen, fertige Anleitung als PDF herunterladen.
+- **Von Drops übernehmen:** am PC per Lesezeichen „An Strickapp senden“, auf Android über Teilen, auf dem iPhone über die Zwischenablage. Die App ruft die Drops-Seite nicht selbst ab, denn dort sind automatische Zugriffe gesperrt.
 - **Muster:** Herz, Stern, Norwegerstern, Schneeflocke, Tanne, Karo, ein eigenes Bild oder eine eigene Zeichnung. Ergebnis sind Strickschrift und ausgeschriebene Anleitung, mehrfarbig oder rechts-links, auch als PDF.
 - **Zähler:** Projekte mit mehreren Zählern, Zielzahl, Notizen und Markierung der aktuellen Musterreihe.
 

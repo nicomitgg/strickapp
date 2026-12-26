@@ -1,0 +1,23 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Ganze Anleitung > liefert den erwarteten Text 1`] = `
+"Pullover „Waldweg“
+GRÖSSEN:
+S - M - L - XL
+Fertige Maße: Oberweite: 92 cm
+GARNMENGE: 300 g
+NADELN: Rundnadel Nr. 4, Länge 80 cm. Rundnadel Nr. 3 für die Rippen.
+MASCHENPROBE: 18 Maschen in der Breite und 24 Reihen in der Höhe glatt rechts = 10 x 10 cm.
+
+RUMPF:
+Anschlag: 180 Maschen auf Rundnadel Nr. 3. Im Rippenmuster stricken (= 2 Maschen rechts, 2 Maschen links). Bei einer Länge von 5 cm zu Rundnadel Nr. 4 wechseln.
+1 Runde rechts stricken und dabei gleichmäßig verteilt 18 Maschen abnehmen = 162 Maschen.
+Dann beidseitig je 2 Maschen rechts zusammenstricken. Diese Abnahmen insgesamt 4 x (2 x in jeder 8. Runde, dann 2 x in jeder 9. Runde) arbeiten = 146 Maschen.
+Bei einer Gesamtlänge von 34 cm für die Armausschnitte abketten.
+
+ÄRMEL:
+40 Maschen anschlagen, je 1 Randmasche kraus rechts. 10 Reihen im Rippenmuster stricken.
+Beidseitig je 1 Masche zunehmen. Diese Zunahmen alle 3,5 cm insgesamt 10 x wiederholen = 60 Maschen.
+Für die Armkugel am Anfang jeder Reihe abketten: 1 x 3 Maschen, 2 x 2 Maschen und 3 x 1 Masche.
+"
+`;
